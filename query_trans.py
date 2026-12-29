@@ -1,6 +1,5 @@
 from pathlib import Path
 import requests
-from fastembed import TextEmbedding
 from fastembed.rerank.cross_encoder import TextCrossEncoder
 import numpy as np
 
@@ -30,15 +29,15 @@ for file in docs.glob("*.md"):
     text = file.read_text()
     parts = text.split('\n## ')
     for idx, section in enumerate(parts):
-        # Get heading (first line) as context
+        #get heading (first line) as context
         lines = section.strip().splitlines()
         heading = lines[0] if lines else "General"
         
-        # Sliding window per section
+        # sliding window per section
         for i in range(0, len(section), chunk_size - overlap):
             chunk = section[i : i + chunk_size].strip()
             if chunk:
-                # CONTEXTUAL ENRICHMENT (Fast, deterministic, no LLM call)
+                # CONTEXTUAL ENRICHMENT
                 enriched = f"[{heading}]\n{chunk}"
                 chunks.append(enriched)
 
@@ -51,8 +50,6 @@ query_vector = embed([question])[0]
 top_k = 3
 scores = docs_vector @ query_vector
 top_idx = np.argsort(scores)[-top_k:]
-
-embedding_model = TextEmbedding
 
 candidates = [chunks[i] for i in reversed(top_idx)]
 reranker = TextCrossEncoder('Xenova/ms-marcoo-MiniLM-L-6-v2')
